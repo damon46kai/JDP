@@ -106,55 +106,73 @@ fetch('/api/visit')
   });
 fetch('/api/visit');
 
-// 保存下拉原本的父容器，用于鼠标离开时还原位置
-document.querySelectorAll('.ib-dropdown').forEach(dropWrap => {
-  const list = dropWrap.querySelector('.drop-list');
-  // 缓存原始父节点
-  list._originParent = dropWrap;
+// // 保存下拉原本的父容器，用于鼠标离开时还原位置
+// document.querySelectorAll('.ib-dropdown').forEach(dropWrap => {
+//   const list = dropWrap.querySelector('.drop-list');
+//   // 缓存原始父节点
+//   list._originParent = dropWrap;
 
-  const trigger = dropWrap.querySelector('.drop-trigger');
-  trigger.addEventListener('mouseenter', function () {
-    // 如果已经在 body 里，直接显示，不再重复移动
-    if (list.parentElement === document.body) {
-      const rect = this.getBoundingClientRect();
-      list.style.left = rect.left + 'px';
-      list.style.top = rect.bottom + 'px';
-      list.classList.add('show');
-      return;
-    }
+//   const trigger = dropWrap.querySelector('.drop-trigger');
+//   trigger.addEventListener('mouseenter', function () {
+//     // 如果已经在 body 里，直接显示，不再重复移动
+//     if (list.parentElement === document.body) {
+//       const rect = this.getBoundingClientRect();
+//       list.style.left = rect.left + 'px';
+//       list.style.top = rect.bottom + 'px';
+//       list.classList.add('show');
+//       return;
+//     }
 
-    // 第一次才移动到 body
-    const rect = this.getBoundingClientRect();
-    document.body.append(list);
-    list.style.position = 'fixed';
-    list.style.left = rect.left + 'px';
-    list.style.top = rect.bottom + 'px';
-    list.classList.add('show');
+//     // 第一次才移动到 body
+//     const rect = this.getBoundingClientRect();
+//     document.body.append(list);
+//     list.style.position = 'fixed';
+//     list.style.left = rect.left + 'px';
+//     list.style.top = rect.bottom + 'px';
+//     list.classList.add('show');
+//   });
+
+//   // 鼠标离开下拉区域，关闭并还原到原容器（防止重复挂载）
+//   dropWrap.addEventListener('mouseleave', function () {
+//     list.classList.remove('show');
+//     // 延迟一会移回去，保证点击链接不会瞬间消失
+//     setTimeout(() => {
+//       if (!list.classList.contains('show')) {
+//         list._originParent.appendChild(list);
+//       }
+//     }, 1500);
+//   });
+// });
+
+// // 点击空白关闭所有下拉
+// document.addEventListener('click', e => {
+//   if (!e.target.closest('.ib-dropdown') && !e.target.closest('.drop-list')) {
+//     document.querySelectorAll('.drop-list').forEach(list => {
+//       list.classList.remove('show');
+//       // 关闭时放回原父容器
+//       if (list._originParent) {
+//         list._originParent.appendChild(list);
+//       }
+//     });
+//   }
+// });
+document.querySelectorAll('.ib-dropdown').forEach(wrap => {
+  const trigger = wrap.querySelector('.drop-trigger');
+  const list    = wrap.querySelector('.drop-list');
+
+  trigger.addEventListener('click', function (e) {
+    e.stopPropagation();            // 阻止冒泡，不触发全局关闭
+    document.querySelectorAll('.drop-list.show').forEach(l => {
+      if (l !== list) l.classList.remove('show');  // 互斥：开一个关其他
+    });
+    list.classList.toggle('show');   // 点一下开，再点一下关
   });
-
-  // 鼠标离开下拉区域，关闭并还原到原容器（防止重复挂载）
-  // dropWrap.addEventListener('mouseleave', function () {
-  //   list.classList.remove('show');
-  //   // 延迟一会移回去，保证点击链接不会瞬间消失
-  //   setTimeout(() => {
-  //     if (!list.classList.contains('show')) {
-  //       list._originParent.appendChild(list);
-  //     }
-  //   }, 150);
-  // });
 });
 
-// 点击空白关闭所有下拉
-document.addEventListener('click', e => {
-  if (!e.target.closest('.ib-dropdown') && !e.target.closest('.drop-list')) {
-    document.querySelectorAll('.drop-list').forEach(list => {
-      list.classList.remove('show');
-      // 关闭时放回原父容器
-      if (list._originParent) {
-        list._originParent.appendChild(list);
-      }
-    });
-  }
+// 点击页面空白处 → 全部收起
+document.addEventListener('click', function (e) {
+  if (e.target.closest('.ib-dropdown')) return;    // 点在下拉区域内部，交给上面处理
+  document.querySelectorAll('.drop-list.show').forEach(l => l.classList.remove('show'));
 });
 </script>
 </body>

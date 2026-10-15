@@ -233,7 +233,7 @@
  .ib-dropdown {
   position: relative;
   display: inline-block;
-  z-index: 999;
+  /* z-index: 999; */
   padding-bottom: 15px;
 }
 
@@ -264,6 +264,10 @@
 .drop-list.show {
   display: block;
 }
+/* ✅ 核心：鼠标悬停显示 */
+/* .ib-dropdown:hover .drop-list {
+  display: block;
+} */
 
 .drop-list a {
   display: block;
