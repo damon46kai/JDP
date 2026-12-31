@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Jane Doe's Pegboard</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="/css/style.css">
  <!-- 16x16/32x32标准favicon.ico（优先） -->
 <!-- <link rel="icon" href="/favicon3.ico" type="image/x-icon"> -->
 
 <!-- 透明PNG高清图标（现代Chrome支持） -->
-<link rel="icon" href="/favicon3.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/images/favicon3.png" type="image/png" sizes="32x32">
 
 <!-- 苹果/多设备兼容（可选） -->
 <link rel="apple-touch-icon" href="/favicon3.png" sizes="180x180">
@@ -99,13 +99,13 @@
 <script>
 // 访问统计只保留一次
 // 每次进入页面，访问次数 +1
-fetch('/api/visit', { method: 'POST' })
+fetch('/api/counter/visit', { method: 'POST' })
   .then(res => {
     if (!res.ok) throw new Error('Visit API failed');
     return res.json();
   })
   .then(data => {
-    document.getElementById('count').textContent = data.total;
+    document.getElementById('count').textContent = data.visits;
   })
   .catch(err => console.error('Visit counter error:', err));
 
