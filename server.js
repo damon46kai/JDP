@@ -14,7 +14,7 @@ app.use(cors());
 app.use(express.json());
 
 // Frontend
-const PUBLIC_DIR = path.join(__dirname, '../public');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 app.use(express.static(PUBLIC_DIR));
 
 // MongoDB Schema
