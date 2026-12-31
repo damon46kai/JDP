@@ -8,6 +8,8 @@ const toolRoutes = require("./routes/toolRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 10000;
+const counterRoutes = require("./routes/counterRoutes");
+
 
 // Middleware
 app.use(express.json());
@@ -20,7 +22,7 @@ app.get("/health", (req, res) => {
 
 // API routes
 app.use("/api/tools", toolRoutes);
-
+app.use("/api/counter", counterRoutes);
 // Static frontend
 app.use(express.static(path.join(__dirname, "public")));
 

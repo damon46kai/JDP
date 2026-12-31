@@ -20,8 +20,7 @@
   <div class="container">
     <div class="title">
       <h1><span class="highlight">Jane Doe's Pegboard</span></h1>
-      <!-- 补上访问统计显示标签 -->
-      <!-- <p>Total Visits: <span id="count">0</span></p> -->
+       <p>Total Visits: <span id="count">Loading...</span></p>
     </div>
 
     <div class="notes-grid">
@@ -99,11 +98,16 @@
 
 <script>
 // 访问统计只保留一次
-fetch('/api/visit')
-  .then(res => res.json())
+// 每次进入页面，访问次数 +1
+fetch('/api/visit', { method: 'POST' })
+  .then(res => {
+    if (!res.ok) throw new Error('Visit API failed');
+    return res.json();
+  })
   .then(data => {
     document.getElementById('count').textContent = data.total;
-  });
+  })
+  .catch(err => console.error('Visit counter error:', err));
 
 // // 保存下拉原本的父容器，用于鼠标离开时还原位置
 // document.querySelectorAll('.ib-dropdown').forEach(dropWrap => {
