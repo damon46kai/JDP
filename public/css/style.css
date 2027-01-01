@@ -1,0 +1,375 @@
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  :root {
+  --btn-opacity: 0.7; /* You can adjust this value from 0 ~ 1 */
+  }
+
+  /* 背景 */
+  body {
+    background-color: #2a2929;
+    background-image: radial-gradient(#a8a094 4%, transparent 1%);
+    background-size: 34px 34px;
+    min-height: 100vh;
+    padding: 4rem 2rem;
+
+    /* 修复：让 body 不挡住标题 */
+    position: relative;
+    z-index: 0;
+  }
+
+  /* ======================
+  中间开场大标题（必显示！）
+  ======================= */
+  .splash-title {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: clamp(50px, 18vw, 90px);
+    font-weight: 750;
+    letter-spacing: 2px;
+
+      /* 文字左右内边距，防止贴边 */
+    padding: 0.5vw;
+    /* 保证文字换行也好看 */
+    text-align: center;
+    white-space: pre-wrap;
+
+    background: linear-gradient(90deg, #4a8cf7, #ff6b8b, #f8c838);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    pointer-events: none;
+      /* z-index: 9999 !important; 强制在最上层 */
+    animation: splashAnim 2.3s ease-in-out forwards;
+  }
+
+  @keyframes splashAnim {
+    0%   { opacity: 0; transform: scale(1.3); }
+    40%  { opacity: 1; transform: scale(1); }
+    70%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.9); 
+     visibility: hidden;}
+  }
+
+  /* ======================
+  主内容：等中间标题播完再显示
+  ======================= */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    opacity: 0;
+    animation: containerShow 1s ease forwards;
+    animation-delay: 2.2s;
+    position: relative;
+    /* z-index: 1; */
+  }
+
+  @keyframes containerShow {
+    to { opacity: 1; }
+  }
+
+  /* 顶部标题 */
+  .title {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .title h1 {
+    font-size: 52px;
+    font-weight: 600;
+    letter-spacing: -1px;
+
+    background: linear-gradient(90deg, #4a8cf7, #ff6b8b, #f8c838);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .highlight {
+    background: linear-gradient(90deg, #4a8cf7, #ff6b8b, #f8c838);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ======================
+  便签墙
+  ======================= */
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 32px;
+    position: relative;
+    /* z-index: 1; */
+
+    /* margin-top: 10px; */
+  }
+
+  .note {
+    padding: 30px 26px;
+    border-radius: 22px;
+
+    /* 彩色磨砂玻璃（统一好看、不刺眼、高级） */
+    background: rgba(255, 255, 255, 0.08);
+    /* backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(12px); */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    
+    opacity: 0;
+    animation: notePop 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    transition: all 0.3s ease;
+
+     /* ✅ 修复闪烁核心代码 */
+    position: relative;
+
+     cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+     z-index: 1; /* 基础层级压低 */
+  }
+/* 
+    .note:nth-child(-n+4){z-index:1;}
+   
+    .note:nth-child(n+5){z-index:2;} */
+
+   .note:hover,
+      .note:active
+ {
+     /* ✅ 只在 hover/active 时提升层级，避免平时遮挡标题 */
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
+    transform: translateY(0);
+     /* z-index: 10; */
+    /* z-index: 999 !important; */
+    box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  }
+  /* 手机触摸按压 */
+  @media (max-width: 768px) {
+      .note:hover,
+      .note:active {
+          background: rgba(255, 255, 255, 0.15);
+          border-color: rgba(255, 255, 255, 0.2);
+          transform: translateY(0);
+          z-index: 10;
+          box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+          /* 缩短active停留时长 */
+          transition-duration: 0.2s;
+      }
+  }
+  @keyframes notePop {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+
+ .note h2 {
+  font-size: 24px;
+  margin-bottom: 10px;
+  font-weight: 700;
+
+  /* 大标题 100% 同款原色（不动！） */
+  background: linear-gradient(90deg, #4a8cf7, #ff6b8b, #f8c838);
+  background-size: 300% 100%; /* 回到标准尺寸，不拉伸 */
+
+   /* ✅ 直接在这里写，默认就停在你的专属位置，不播放动画 */
+  background-position: var(--end-pos) center;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  pointer-events: none;
+
+  /* ✅ 关键：只轻微流动一次，不跑遍整个渐变 */
+  animation: flowGradient 1.8s ease-in-out forwards;
+  animation-delay: 2.8s;
+}
+
+@keyframes flowGradient {
+  0%   { background-position: 0% center; }      
+  80%  { background-position: 100% center; }     
+  100% { background-position: var(--end-pos) center; } 
+}
+
+/* ========== 每个便签自己的固定颜色（完全对应大标题） ========== */
+.note:nth-child(1) h2 { --end-pos: 0%; }
+.note:nth-child(2) h2 { --end-pos: 30%; }
+.note:nth-child(3) h2 { --end-pos: 55%; }
+.note:nth-child(4) h2 { --end-pos: 70%; }
+.note:nth-child(5) h2 { --end-pos: 85%; }
+.note:nth-child(6) h2 { --end-pos: 100%; }
+/* ========== 便签依次弹入动画（顺序入场） ========== */
+.note:nth-child(1) { animation-delay: 2.4s; }
+.note:nth-child(2) { animation-delay: 2.5s; }
+.note:nth-child(3) { animation-delay: 2.6s; }
+.note:nth-child(4) { animation-delay: 2.7s; }
+.note:nth-child(5) { animation-delay: 2.8s; }
+.note:nth-child(6) { animation-delay: 2.9s; }
+
+  /* 便签内容：浅色白字，更高级 */
+  .note p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    overflow: visible;
+  isolation: isolate;
+  z-index: 1;
+  position: relative;
+  }
+  .note.has-dropdown {
+  z-index: 10 !important;
+}
+ .ib-dropdown {
+  position: relative;
+  display: inline-block;
+  /* z-index: 999; */
+  padding-bottom: 15px;
+}
+
+.drop-trigger {
+  color: rgba(255,255,255,0.8);
+  font-size: 17px;
+  cursor: pointer;
+  padding: 4px 0;
+  transition: color 0.2s;
+  user-select: none;
+}
+.drop-trigger:hover {
+  color: #fff;
+}
+
+.drop-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 8px;
+  padding: 8px 0;
+  min-width: 160px;
+  display: none;
+  z-index: 999999;
+}
+.drop-list.show {
+  display: block;
+}
+/* ✅ 核心：鼠标悬停显示 */
+/* .ib-dropdown:hover .drop-list {
+  display: block;
+} */
+
+.drop-list a {
+  display: block;
+  color: rgba(255,255,255,0.75);
+  padding: 8px 16px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.drop-list a:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+.contributor-call {
+  max-width: 1100px;
+  margin: 60px auto 40px;
+  padding: 32px 28px;
+  border-radius: 22px;
+  text-align: center;
+  opacity: 0;
+  animation: notePop 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation-delay: 3s;
+  transition: all 0.3s ease;
+  cursor: default;
+
+  /* 关键两行，让z-index生效并隔离堆叠 */
+  position: relative;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.contributor-call:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  z-index: 0; /* hover 绝不升层 */
+}
+
+/* Rainbow gradient heading same as your note titles */
+.contributor-call h3 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  background: linear-gradient(90deg, #4a8cf7, #ff6b8b, #f8c838);
+  background-size: 300% 100%;
+  background-position: 50% center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: flowGradient 1.8s ease-in-out infinite alternate;
+  animation-delay: 3.1s;
+  --end-pos: 50%;
+}
+
+/* Keep your exact text color rule */
+.contributor-call p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 22px;
+}
+
+/* Colorful hover button matching theme */
+/* .contact-btn {
+  display: inline-block;
+  padding: 11px 26px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(74, 140, 247, var(--btn-opacity)), rgba(255, 107, 139, var(--btn-opacity)), rgba(248, 200, 56, var(--btn-opacity)));
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: none;
+  pointer-events: auto;
+  position: relative;
+  z-index: 10;
+} */
+
+.contact-btn {
+  display: inline-block;
+  padding: 11px 26px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(74, 140, 247, var(--btn-opacity)), rgba(255, 107, 139, var(--btn-opacity)), rgba(248, 200, 56, var(--btn-opacity)));
+  color: #fff;
+  text-decoration: none;
+  font-size:15px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  border: none;
+  pointer-events: auto;
+  position: relative;
+  /* z-index: 10; */
+}
+
+.contact-btn:hover {
+  filter: brightness(0.8);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(74, 140, 247, 0.3);
+}
+
+/* 只要鼠标悬浮当前带下拉卡片，直接拉满层级，盖住所有其他卡片 */
+.note.has-dropdown:hover {
+  z-index: 99999 !important;
+}
